@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "snarkjs": "0.7.6",
+  "files": {
+    "commitment-verification-key.json": {
+      "bytes": 4080,
+      "sha256": "b1d62c65149623815d24204f12c2e352c317230aebb71e8abb8774b2716a892c"
+    },
+    "commitmentCalculator1x2-4.wasm": {
+      "bytes": 3432094,
+      "sha256": "403a2687c1bfa13cef26f2d4ec7e6a73bcf60a5559ebd763cb6eb0117588c0f1"
+    },
+    "commitmentCalculator1x2_final-4.zkey": {
+      "bytes": 7739994,
+      "sha256": "207b0f79afba4dae711b4c2b52cb9f562f6296f41a6981415f92b025c1d161b5"
+    },
+    "commitmentCalculator2x2-4.wasm": {
+      "bytes": 3497808,
+      "sha256": "c3802fc7f602da265a3985549127b5354183ae94119241e051c1ad846df5c71a"
+    },
+    "commitmentCalculator2x2_final-4.zkey": {
+      "bytes": 15477382,
+      "sha256": "7ff07b5ba5f34eff8e88e0ec621199ab2bf828adc365970aa0ad9348f2608b7d"
+    },
+    "main-verification-key.json": {
+      "bytes": 5721,
+      "sha256": "5d5e513273ed55cda2351a68ba9315ffc7f9e49536d0c2292a2c6cbd9210a8d0"
+    },
+    "mainEVMCircuit1x2x1-4.wasm": {
+      "bytes": 4668990,
+      "sha256": "a117a4ffc44802f18e492bfa843908414dcbcdf0f42c506e869c246e92aba4a8"
+    },
+    "mainEVMCircuit1x2x1_final-4.zkey": {
+      "bytes": 36057346,
+      "sha256": "5550d8acd38164bbd58471d0347b1c94c9c763bfc598475e4e041ec91ec002e5"
+    },
+    "mainEVMCircuit1x2x2-4.wasm": {
+      "bytes": 4672362,
+      "sha256": "dc9af07b1b3744b98a0d3e025b9e04a85926e4713fb3f9e4c18abea8d351db26"
+    },
+    "mainEVMCircuit1x2x2_final-4.zkey": {
+      "bytes": 36551894,
+      "sha256": "932a2891f099fd0123a1b03516fa1fab33ca7f8add5a5bcaf5da870f43f6b8a7"
+    },
+    "mainEVMCircuit2x2x1-4.wasm": {
+      "bytes": 4865281,
+      "sha256": "7342a7443ecc59e4bc34590cd2050c27adbc1f5d22c4daf24c02a9b5fff2c423"
+    },
+    "mainEVMCircuit2x2x1_final-4.zkey": {
+      "bytes": 54680110,
+      "sha256": "20eabb99f800572cf68a21ca95375bba4d6c051aeeeadfd834a32e1c28109872"
+    },
+    "NOTICE.txt": {
+      "bytes": 244,
+      "sha256": "8f611b5748fed1d339010136122f19be96747ab60befa7c9574db398861a2c3e"
+    },
+    "payment-artifact-provenance.json": {
+      "bytes": 1251,
+      "sha256": "749694ed7ceedde004b533b4546791ef0b5689793099a23a8863aad669bd6bc7"
+    },
+    "payment-commitment-verification-key.json": {
+      "bytes": 3942,
+      "sha256": "bc4dab5a5cb9c45354cb6c75ab0ccea5edea6012725e71fae7e802c8aea1f8b2"
+    },
+    "payment-main-verification-key.json": {
+      "bytes": 6097,
+      "sha256": "1c9c8bd70d64ec4edf4086dbf6269c3d2e543bfe70369a53dcc001772b2c4bcb"
+    },
+    "proof-worker.js": {
+      "bytes": 6099,
+      "sha256": "a04a5997f07f4af726add378b4211be2dd5a155e08deb5fcea3d7ac424e808b5"
+    },
+    "SNARKJS-COPYING.txt": {
+      "bytes": 35130,
+      "sha256": "d95c74a62d14f13ebfbc8c1783c315e2ed2389e80048b264bdeddb8114dee945"
+    },
+    "snarkjs.min.js": {
+      "bytes": 688758,
+      "sha256": "3f61bbd9ac0a10173902eaef65b510fa4e9a2c057f759c7f18a6d0446b20fd06"
+    },
+    "withdrawal-artifact-provenance.json": {
+      "bytes": 799,
+      "sha256": "f1073ccf49eae0e6950909bd48b9c3a2c506c4d7ac9f319d2849887e0afaee95"
+    },
+    "withdrawal-main-verification-key.json": {
+      "bytes": 5900,
+      "sha256": "6f5e4a08f934dc24644397b2ef8ed70efafd23f3480a3aa00cc75730f7396d06"
+    }
+  }
+}

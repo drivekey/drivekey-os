@@ -1,0 +1,11 @@
+{
+    "imageId":  "interactive-20261207-r1796685516439",
+    "xz":  "drivekey-r101-trial.img.xz",
+    "xzSHA256":  "d908b3a6491252e3f16e2e0c221d8760ae25db944c7d2a193f605152bc58b882",
+    "gz":  "drivekey-r101-trial.img.gz",
+    "gzSHA256":  "850667b25088bbf26d821572786d79af78e2188095e78fc7cfd511fdb61badd0",
+    "expandedBytes":  1073741824,
+    "expandedSHA256":  "66cdcb35d8e0feaf1e5d0c2ddeca8e74fa14176eddacd945025b2582c7f7c660",
+    "exchangeStartBytes":  268435456,
+    "exchangeLengthBytes":  804257792
+}

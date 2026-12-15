@@ -1,0 +1,16 @@
+{
+  "kind": "drivekey-r101-trial-compressed-usb-image",
+  "imageId": "interactive-20261207-r1796685516439",
+  "filename": "drivekey-redesign-r1-compact-1GiB.img.xz",
+  "bytes": 221056316,
+  "sha256": "d908b3a6491252e3f16e2e0c221d8760ae25db944c7d2a193f605152bc58b882",
+  "expandedBytes": 1073741824,
+  "expandedSHA256": "66cdcb35d8e0feaf1e5d0c2ddeca8e74fa14176eddacd945025b2582c7f7c660",
+  "compressedReadbackVerified": true,
+  "candidateInputs": "/work/robinhood-trial-20261207/source/outputs/usb-candidates/usb-20261207-r16",
+  "published": "/work/robinhood-trial-20261207/os/interactive-20261207-r1796685516439",
+  "rawImageDistributed": false,
+  "bootValidated": false,
+  "fundingReady": false,
+  "productionReady": false
+}

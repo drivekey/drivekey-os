@@ -1,0 +1,11 @@
+{
+  "kind": "drivekey-usb-profile",
+  "version": 1,
+  "profile": "ethereum-solana-hinkal-usb-v1",
+  "chainId": 1,
+  "allowedScopes": ["setup", "customer-enrollment", "hinkal-vault", "hinkal-enrollment", "hinkal-viewing", "hinkal-recipient", "hinkal-payment", "hinkal-swap", "hinkal-withdrawal", "hinkal-usdc-deposit", "hinkal-eth-deposit", "cctp-direct", "trade", "weth-conversion", "robinhood-transfer", "dashboard", "owned-self-hinkal-payment", "owned-self-hinkal-withdrawal", "owned-self-hinkal-swap", "owned-self-hinkal-transaction", "owned-self-hinkal-withdrawal-transaction", "owned-self-hinkal-swap-transaction"],
+  "requiredButUnqualified": ["hinkal-private-payment-settlement", "hinkal-private-swap-settlement", "hinkal-deposit-withdrawal", "ethereum-solana-bridge-both-directions", "physical-airgap-final-image"],
+  "networkSubmissionFromSigner": false,
+  "fundingReady": false,
+  "productionReady": false
+}

@@ -1,0 +1,266 @@
+{
+ "coins": [
+  "aave",
+  "btc",
+  "dai",
+  "eth",
+  "husher",
+  "link",
+  "sol",
+  "uni",
+  "usdc",
+  "usdg"
+ ],
+ "fade": [
+  232,
+  196,
+  160,
+  124,
+  90,
+  58,
+  30
+ ],
+ "glyphs": [
+  "home",
+  "requests",
+  "wallet",
+  "backup",
+  "check",
+  "chevron",
+  "down",
+  "eye",
+  "eye-off",
+  "usb",
+  "lock",
+  "refresh",
+  "warning",
+  "send",
+  "swap",
+  "receive",
+  "key",
+  "file",
+  "folder",
+  "x",
+  "power"
+ ],
+ "intro": {
+  "fps": 24,
+  "frames": 43,
+  "hold": 4,
+  "holdMs": 450,
+  "keyhole": [
+   0.5005,
+   0.5107
+  ],
+  "sizes": [
+   600,
+   440
+  ]
+ },
+ "keyhole": {
+  "bottom": 0.75,
+  "cx": 0.5,
+  "cy": 0.409,
+  "half": 0.114,
+  "r": 0.136
+ },
+ "slices": {
+  "active": {
+   "corner": 16,
+   "margin": 0,
+   "size": 40
+  },
+  "bar": {
+   "corner": 34,
+   "margin": 12,
+   "size": 76
+  },
+  "card": {
+   "corner": 40,
+   "margin": 16,
+   "size": 88
+  },
+  "chip": {
+   "corner": 16,
+   "margin": 0,
+   "size": 40
+  },
+  "field": {
+   "corner": 16,
+   "margin": 0,
+   "size": 40
+  },
+  "field-focus": {
+   "corner": 16,
+   "margin": 0,
+   "size": 40
+  },
+  "pill-36": {
+   "corner": 28,
+   "margin": 10,
+   "size": 64
+  },
+  "pill-44": {
+   "corner": 32,
+   "margin": 10,
+   "size": 72
+  },
+  "pill-52": {
+   "corner": 36,
+   "margin": 10,
+   "size": 80
+  },
+  "pill-64": {
+   "corner": 42,
+   "margin": 10,
+   "size": 92
+  },
+  "pill-hover-36": {
+   "corner": 28,
+   "margin": 10,
+   "size": 64
+  },
+  "pill-hover-44": {
+   "corner": 32,
+   "margin": 10,
+   "size": 72
+  },
+  "pill-hover-52": {
+   "corner": 36,
+   "margin": 10,
+   "size": 80
+  },
+  "pill-hover-64": {
+   "corner": 42,
+   "margin": 10,
+   "size": 92
+  },
+  "pill-off-36": {
+   "corner": 28,
+   "margin": 10,
+   "size": 64
+  },
+  "pill-off-44": {
+   "corner": 32,
+   "margin": 10,
+   "size": 72
+  },
+  "pill-off-52": {
+   "corner": 36,
+   "margin": 10,
+   "size": 80
+  },
+  "pill-off-64": {
+   "corner": 42,
+   "margin": 10,
+   "size": 92
+  },
+  "pill-primary-36": {
+   "corner": 28,
+   "margin": 10,
+   "size": 64
+  },
+  "pill-primary-44": {
+   "corner": 32,
+   "margin": 10,
+   "size": 72
+  },
+  "pill-primary-52": {
+   "corner": 36,
+   "margin": 10,
+   "size": 80
+  },
+  "pill-primary-64": {
+   "corner": 42,
+   "margin": 10,
+   "size": 92
+  },
+  "pill-primary-hover-36": {
+   "corner": 28,
+   "margin": 10,
+   "size": 64
+  },
+  "pill-primary-hover-44": {
+   "corner": 32,
+   "margin": 10,
+   "size": 72
+  },
+  "pill-primary-hover-52": {
+   "corner": 36,
+   "margin": 10,
+   "size": 80
+  },
+  "pill-primary-hover-64": {
+   "corner": 42,
+   "margin": 10,
+   "size": 92
+  },
+  "pill-primary-off-36": {
+   "corner": 28,
+   "margin": 10,
+   "size": 64
+  },
+  "pill-primary-off-44": {
+   "corner": 32,
+   "margin": 10,
+   "size": 72
+  },
+  "pill-primary-off-52": {
+   "corner": 36,
+   "margin": 10,
+   "size": 80
+  },
+  "pill-primary-off-64": {
+   "corner": 42,
+   "margin": 10,
+   "size": 92
+  },
+  "ring-36": {
+   "corner": 28,
+   "margin": 10,
+   "size": 64
+  },
+  "ring-44": {
+   "corner": 32,
+   "margin": 10,
+   "size": 72
+  },
+  "ring-52": {
+   "corner": 36,
+   "margin": 10,
+   "size": 80
+  },
+  "ring-64": {
+   "corner": 42,
+   "margin": 10,
+   "size": 92
+  },
+  "row": {
+   "corner": 16,
+   "margin": 0,
+   "size": 40
+  }
+ },
+ "sprites": {
+  "logo-120": 120,
+  "logo-150": 150,
+  "logo-28": 28,
+  "logo-36": 36,
+  "logo-44": 44,
+  "logo-96": 96
+ },
+ "zoom": [
+  150,
+  156,
+  166,
+  182,
+  206,
+  240,
+  288,
+  352,
+  440,
+  560,
+  720,
+  930
+ ]
+}

@@ -1,0 +1,2 @@
+drivekey-r101-trial.img.xz  sha256 d908b3a6491252e3f16e2e0c221d8760ae25db944c7d2a193f605152bc58b882
+expanded image (1 GiB)      sha256 66cdcb35d8e0feaf1e5d0c2ddeca8e74fa14176eddacd945025b2582c7f7c660

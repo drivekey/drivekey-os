@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DriveKey · Robinhood Chain trial</title>
+<link rel="icon" href="assets/mark-96.png">
+<style>
+@font-face{font-family:Inter;src:url('assets/Inter-Variable.ttf');font-weight:100 900;font-display:swap}
+:root{--text:#f6f8ff;--muted:#c5cdec;--rim:rgba(255,255,255,.26);--border:rgba(255,255,255,.16);--green:#7df0bc;--warn:#ffd88f;--error:#ff949c;--cyan:#7fe9f0;
+ --fill:linear-gradient(140deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 46%,rgba(255,255,255,.10) 100%),rgba(12,16,52,.30);
+ --inset:rgba(4,7,30,.34);--edge:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(255,255,255,.07);--shadow:0 22px 54px -14px rgba(2,4,22,.62);
+ --primary:linear-gradient(180deg,rgba(255,255,255,.98),rgba(222,229,255,.86));--primary-text:#141a3f;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:#05060a;font-size:15px}
+body{margin:0;color:var(--text);font-family:Inter,system-ui,Segoe UI,sans-serif;line-height:1.45;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.22)),url('assets/wallpaper-dark.png') center/cover no-repeat}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 28px;background:rgba(6,8,26,.55);backdrop-filter:blur(28px) saturate(190%);border-bottom:1px solid var(--border)}
+.bar img{width:28px;height:28px}.bar b{font-size:1.05rem;letter-spacing:.01em}.bar .grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.08);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.pill.warn{color:var(--warn);border-color:rgba(255,216,143,.4)}.pill.ok{color:var(--green);border-color:rgba(125,240,188,.4)}.pill.bad{color:var(--error);border-color:rgba(255,148,156,.45)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+main{max-width:860px;margin:0 auto;padding:30px 24px 70px}
+h1{font-size:1.75rem;margin:6px 0 6px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 22px;max-width:660px}
+.card{position:relative;margin:0 0 16px;padding:20px 22px 20px 70px;border-radius:26px;border:1px solid var(--rim);background:var(--fill);box-shadow:var(--edge),var(--shadow);backdrop-filter:blur(28px) saturate(190%)}
+.card.off{opacity:.55}
+.num{position:absolute;left:20px;top:19px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:650;border:1px solid var(--rim);background:var(--inset)}
+.card.done .num{background:rgba(125,240,188,.18);border-color:rgba(125,240,188,.55);color:var(--green)}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:34px}
+.head h2{font-size:1.1rem;margin:0;flex:1;min-width:180px}
+.card p{margin:8px 0;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:inherit;font-weight:600;color:var(--text);padding:9px 16px;min-height:38px;border-radius:16px;border:1px solid var(--rim);background:rgba(255,255,255,.10);cursor:pointer;transition:background .14s,transform .14s}
+button:hover:not(:disabled){background:rgba(255,255,255,.18)}button:active:not(:disabled){transform:translateY(1px)}
+button.primary{background:var(--primary);color:var(--primary-text);border-color:rgba(255,255,255,.95);box-shadow:0 12px 30px -8px rgba(160,180,255,.55)}
+button.primary:hover:not(:disabled){background:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.small{padding:6px 12px;min-height:32px;font-size:.87rem;font-weight:550;border-radius:12px}
+button.sel{background:rgba(255,255,255,.26);border-color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.seg{display:inline-flex;gap:6px;padding:4px;border-radius:18px;background:var(--inset);border:1px solid var(--border)}
+.seg button{border-color:transparent;background:transparent;min-height:34px;padding:6px 14px}.seg button.sel{background:rgba(255,255,255,.22);border-color:var(--rim)}
+label{display:block;font-size:.8rem;color:var(--muted);margin:12px 0 5px}
+input{font:inherit;width:100%;color:var(--text);padding:9px 12px;border-radius:14px;border:1px solid var(--border);background:var(--inset)}
+input.mono,.mono{font-family:ui-monospace,Consolas,monospace;font-size:.87rem}
+.grid{display:grid;grid-template-columns:1fr 150px;gap:12px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:5px 14px;margin:12px 0 2px;padding:13px 15px;border-radius:16px;background:var(--inset);border:1px solid var(--border);font-size:.92rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+.coins{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.coin{display:flex;align-items:center;gap:9px;padding:8px 14px 8px 9px;border-radius:16px;background:var(--inset);border:1px solid var(--border);min-width:150px}
+.coin img{width:30px;height:30px}.coin small{display:block;color:var(--muted);font-size:.78rem;line-height:1.1}.coin b{font-size:.98rem}
+.msg{margin-top:11px;padding:9px 13px;border-radius:14px;font-size:.9rem;white-space:pre-wrap}
+.msg.err{color:var(--error);background:rgba(255,148,156,.10);border:1px solid rgba(255,148,156,.35)}
+.msg.note{color:var(--warn);background:rgba(255,216,143,.08);border:1px solid rgba(255,216,143,.30)}
+.msg.good{color:var(--green);background:rgba(125,240,188,.08);border:1px solid rgba(125,240,188,.30)}
+ol.do{margin:8px 0 0;padding-left:20px;color:var(--muted)}ol.do li{margin:3px 0}ol.do b{color:var(--text);font-weight:600}
+details{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}summary{cursor:pointer;color:var(--muted);font-weight:550}
+.hist{margin-top:10px;font-size:.87rem;color:var(--muted)}.hist div{padding:6px 0;border-top:1px solid rgba(255,255,255,.08);overflow-wrap:anywhere}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:s .8s linear infinite;display:inline-block}
+@keyframes s{to{transform:rotate(360deg)}}
+textarea{font:inherit;width:100%;min-height:300px;color:var(--text);padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--inset);resize:vertical;tab-size:2}
+pre.raw{margin:6px 0 0;padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--inset);max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;color:var(--muted)}
+.check{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:var(--muted);font-size:.9rem}.check input{width:auto}
+.rows{margin-top:10px;font-size:.88rem}.rows div{padding:7px 0;border-top:1px solid rgba(255,255,255,.08);color:var(--muted);overflow-wrap:anywhere}.rows b{color:var(--text);font-weight:600}
+.rows code{display:block;margin-top:4px;padding:6px 9px;border-radius:10px;background:var(--inset);border:1px solid var(--border);font-family:ui-monospace,Consolas,monospace;font-size:.82rem;color:var(--text);user-select:all}
+.tag{display:inline-block;min-width:44px;font-weight:650}.tag.ok{color:var(--green)}.tag.fix{color:var(--error)}.tag.note{color:var(--warn)}
+h3{font-size:.95rem;margin:16px 0 2px}
+.card.plain{padding-left:22px}
+footer{color:var(--muted);font-size:.8rem;margin-top:26px}
+@media(max-width:640px){.card{padding:64px 16px 18px}.num{top:16px;left:16px}.grid,.kv{grid-template-columns:1fr}.bar{padding:10px 14px;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <img src="assets/mark-96.png" alt=""><b>DriveKey</b>
+  <span class="pill">Robinhood Chain trial</span>
+  <span class="grow"></span>
+  <span class="pill warn" title="Everything on this page happens on a private copy of the chain on this PC.">Local copy only · not the real chain</span>
+  <span class="pill" id="fork"><span class="dot"></span><span id="forkText">Starting…</span></span>
+</header>
+<main>
+  <h1>Test a Robinhood Chain transfer</h1>
+  <p class="lead">Five steps. The key and the password stay on the stick; this page never asks for them. Transfers settle on a private copy of Robinhood Chain (chain 4663) on this PC, so no real funds are needed or moved.</p>
+  <div class="msg note" id="forkNote" hidden></div>
+
+  <section class="card" id="c1">
+    <span class="num">1</span>
+    <div class="head"><h2>Wallet</h2><span class="pill" id="p1"></span></div>
+    <p>Where is the stick?</p>
+    <div class="seg"><button id="modeVm">VM on this PC</button><button id="modeFolder">Real USB stick</button></div>
+    <div id="vmBox">
+      <ol class="do"><li>Press <b>Start the stick</b>. A window opens with the DriveKey stick.</li><li>First time only: create a wallet on the stick and write down its password.</li><li>On the stick choose <b>Shut down</b>. This page then reads the wallet by itself.</li></ol>
+    </div>
+    <div id="folderBox" hidden>
+      <ol class="do"><li>Boot the stick on a PC and create a wallet (first time only). Shut it down.</li><li>Plug the stick into this PC. Then press <b>Read wallet</b>.</li></ol>
+      <p id="folderText"></p>
+    </div>
+    <div class="row"><button id="vmStart">Start the stick</button><button class="primary" id="walletRead">Read wallet</button><span id="vmState" class="pill" hidden></span><span class="grow" style="flex:1"></span><button class="small" id="checkPc">Check my PC</button><button class="small" id="startOver" hidden>Start over</button></div>
+    <div class="rows" id="checkBox" hidden></div>
+    <dl class="kv" id="walletBox" hidden><dt>Address</dt><dd class="mono" id="walletAddress"></dd><dt>Stick ID</dt><dd class="mono" id="walletDevice"></dd></dl>
+    <div class="msg err" id="e1" hidden></div>
+  </section>
+
+  <section class="card" id="c2">
+    <span class="num">2</span>
+    <div class="head"><h2>Fund</h2><span class="pill" id="p2"></span></div>
+    <p>Gives the wallet test balances on the local copy. They do not exist on the real chain.</p>
+    <div class="row"><button class="primary" id="fund">Give test balances</button></div>
+    <div class="coins" id="coins" hidden></div>
+    <div class="msg err" id="e2" hidden></div>
+  </section>
+
+  <section class="card" id="c3">
+    <span class="num">3</span>
+    <div class="head"><h2>Prepare</h2><span class="pill" id="p3"></span></div>
+    <p>Builds the unsigned request and saves it to the stick. Nothing is signed or sent here.</p>
+    <div class="seg" id="assets"><button data-asset="ETH">ETH</button><button data-asset="WETH">WETH</button><button data-asset="USDG">USDG</button></div>
+    <div class="grid">
+      <div><label for="to">Recipient (a test address is filled in)</label><input class="mono" id="to" spellcheck="false" autocomplete="off"></div>
+      <div><label for="amount">Amount</label><input id="amount" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="row"><button class="primary" id="prepare">Prepare request</button><button id="clear" hidden>Discard request</button></div>
+    <dl class="kv" id="reviewBox" hidden></dl>
+    <div class="msg note" id="badBox" hidden></div>
+    <div class="msg err" id="e3" hidden></div>
+    <details>
+      <summary>Requests the stick must refuse</summary>
+      <p>Each button saves a request that is wrong in one way. Open it on the stick: it must stop, say why, and write no signed file.</p>
+      <div class="row" id="bads"></div>
+    </details>
+  </section>
+
+  <section class="card" id="c4">
+    <span class="num">4</span>
+    <div class="head"><h2>Sign on stick</h2><span class="pill" id="p4"></span></div>
+    <ol class="do" id="signSteps"></ol>
+    <div class="row"><button id="vmStart2">Start the stick</button><span id="vmState2" class="pill" hidden></span></div>
+    <div class="msg err" id="e4" hidden></div>
+  </section>
+
+  <section class="card" id="c5">
+    <span class="num">5</span>
+    <div class="head"><h2>Submit</h2><span class="pill" id="p5"></span></div>
+    <p>Checks the signed transfer against the request and sends it to the local copy.</p>
+    <div class="row"><button class="primary" id="submit">Submit to the local copy</button></div>
+    <dl class="kv" id="resultBox" hidden></dl>
+    <div class="msg err" id="e5" hidden></div>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <section class="card plain" id="c6">
+    <details id="tweak">
+      <summary style="color:var(--text);font-size:1.05rem">Tweak tools: edit the request, read the raw files</summary>
+      <p>For testers who want to break it. Change any field of the request before it goes to the stick, then open it there (step 4) and see whether the stick shows your change or refuses. Nothing here can reach the real chain.</p>
+      <div class="row"><button class="small" id="twLoad">Load the open request</button><button class="small" id="twFile">Load a JSON file</button><input type="file" id="twPick" accept=".json,application/json" hidden></div>
+      <label for="twText">Request sheet: "request" is the file the stick reads, "transaction" is its unsignedTransaction decoded. Edit either.</label>
+      <textarea class="mono" id="twText" spellcheck="false" placeholder="Prepare a request in step 3, then press Load the open request."></textarea>
+      <label class="check"><input type="checkbox" id="twFinger" checked> Recompute the fingerprint to fit my edit (what someone in control of this PC would do)</label>
+      <label for="twNote">What did you change? (for the log below)</label><input id="twNote" maxlength="80" autocomplete="off" placeholder="for example: amount 1.5 to 15 in the transaction only">
+      <div class="row"><button class="primary" id="twSave">Save edited request to the stick</button></div>
+      <div class="msg err" id="e6" hidden></div>
+      <h3>Files on the stick</h3>
+      <div class="row"><button class="small" id="twRefresh">Read the files again</button><button class="small" id="twCopyU">Copy unsigned</button><button class="small" id="twCopyS">Copy signed</button><span class="pill" id="twNoteRaw" hidden></span></div>
+      <label id="twNameU"></label><pre class="raw" id="twRawU">Not read yet.</pre>
+      <label id="twNameS"></label><pre class="raw" id="twRawS">Not read yet.</pre>
+      <h3>What the stick did</h3>
+      <p>One line each time the stick window closes with a request open. The reason the stick gave is on its own screen, not in a file.</p>
+      <div class="rows" id="twLog"></div>
+    </details>
+  </section>
+
+  <footer>Trial candidate R101. Tested in a VM on a local copy of the chain. Not for real funds. Contract calls, swaps, approvals, batches and other tokens are not supported.</footer>
+</main>
+<script>
+const TOKEN = '__TRIAL_TOKEN__', $ = id => document.getElementById(id);
+const AMOUNTS = {ETH: '0.001', WETH: '0.002', USDG: '1.5'}, COIN = {ETH: 'coin-eth.png', WETH: 'coin-eth.png', USDG: 'coin-usdg.png'};
+let S = null, asset = 'ETH', busy = '', touchedAmount = false, lastBalances = null;
+// A balance cut (never rounded up) to six decimals for the small box; the full figure is its tooltip.
+const shortAmount = value => {const [whole, part = ''] = String(value).split('.'); const cut = part.slice(0, 6).replace(/0+$/, ''); return whole + '.' + (cut || '0');};
+const esc = text => String(text).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+function pill(id, kind, text) {const p = $(id); p.className = 'pill' + (kind ? ' ' + kind : ''); p.innerHTML = (kind === 'work' ? '<span class="spin"></span>' : '<span class="dot"></span>') + esc(text);}
+function show(id, on) {$(id).hidden = !on;}
+function error(step, text) {const e = $('e' + step); e.textContent = text || ''; e.hidden = !text;}
+async function act(path, body, step, key) {
+  if (busy) return; busy = key; error(step, ''); render();
+  try {
+    const reply = await fetch(path, {method: 'POST', headers: {'content-type': 'application/json', 'x-trial-token': TOKEN}, body: JSON.stringify(body || {})}).then(r => r.json());
+    if (!reply.ok) error(step, reply.error || 'That did not work.');
+  } catch {error(step, 'The trial program is not answering. Start START-TRIAL.cmd again.');}
+  busy = ''; await poll();
+}
+let firstState = true, shownNote = '', wasRunning = false;
+async function poll() {
+  try {S = await fetch('/api/state').then(r => r.json());} catch {S = null;}
+  if (S && firstState) {firstState = false; if (S.request && AMOUNTS[S.request.asset]) asset = S.request.asset;}     // after a reload the selector shows the open request's asset
+  render();
+}
+function left(iso) {const s = Math.round((Date.parse(iso) - Date.now()) / 1000); return s <= 0 ? 'expired' : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s left';}
+function render() {
+  if (!S) {$('forkText').textContent = 'Program stopped'; $('fork').className = 'pill bad'; return;}
+  const f = S.fork, vm = S.stick.mode === 'vm', req = S.request, w = S.wallet, signed = S.signed || {};
+  $('fork').className = 'pill ' + (f.running ? 'ok' : f.starting ? '' : 'bad');
+  $('forkText').textContent = f.running ? 'Local copy running · block ' + f.block : f.starting ? 'Starting local copy…' : 'Local copy stopped';
+  $('fork').title = f.where; $('forkNote').textContent = f.note; show('forkNote', !!f.note);
+  // 1 Wallet
+  $('modeVm').className = vm ? 'sel' : ''; $('modeFolder').className = vm ? '' : 'sel'; show('vmBox', vm); show('folderBox', !vm); show('vmStart', vm);
+  $('folderText').textContent = vm ? '' : S.stick.folder ? 'Stick folder: ' + S.stick.folder : 'No stick with a DriveKey folder found yet.';
+  const prog = S.stick.imageProgress, booting = S.stick.vmRunning && S.stick.vmSeconds !== null && S.stick.vmSeconds < 40;
+  const vmText = prog ? 'Preparing stick image ' + Math.round(100 * prog.done / prog.total) + '%' : booting ? 'Stick is starting: its window stays black for about 15 seconds' : S.stick.vmRunning ? 'Stick is running: choose Shut down on it when you are done' : '';
+  for (const id of ['vmState', 'vmState2']) {show(id, vm && !!vmText); $(id).textContent = vmText;}
+  for (const id of ['vmStart', 'vmStart2']) $(id).disabled = !!busy || S.stick.vmRunning || !!prog;
+  $('vmStart').innerHTML = busy === 'vm' ? '<span class="spin"></span> Starting…' : 'Start the stick';
+  $('walletRead').disabled = !!busy || (vm && S.stick.vmRunning); $('walletRead').className = w || vm ? '' : 'primary'; show('walletRead', !vm || (S.stick.imageReady && !S.stick.vmRunning));
+  $('vmStart').className = vm && !w ? 'primary' : ''; show('startOver', vm && (S.stick.imageReady || !!w)); $('startOver').disabled = !!busy || S.stick.vmRunning; $('checkPc').disabled = !!busy;
+  if (!busy && S.stick.note !== shownNote) {if (S.stick.note || $('e1').textContent === shownNote) error(1, S.stick.note); shownNote = S.stick.note;}
+  if (wasRunning && !S.stick.vmRunning && $('tweak').open) tweak(false);      // the stick just shut down: show its files
+  wasRunning = S.stick.vmRunning;
+  show('walletBox', !!w); if (w) {$('walletAddress').textContent = w.address; $('walletDevice').textContent = w.deviceId;}
+  $('c1').classList.toggle('done', !!w); pill('p1', busy === 'wallet' ? 'work' : w ? 'ok' : '', busy === 'wallet' ? 'Reading' : w ? 'Wallet read' : 'Waiting for the stick');
+  // 2 Fund
+  if (S.balances) lastBalances = S.balances; else if (!f.starting && !busy) lastBalances = null;       // keep showing them while the local copy restarts
+  const b = S.balances || lastBalances, funded = !!b && Number(b.ETH) > 0 && (Number(b.WETH) > 0 || Number(b.USDG) > 0);
+  $('fund').disabled = !!busy || !w; $('fund').className = funded ? '' : 'primary'; $('fund').textContent = funded ? 'Top up test balances' : 'Give test balances';
+  show('coins', !!b && !!w); if (b) $('coins').innerHTML = ['ETH', 'WETH', 'USDG'].map(a => '<div class="coin"><img src="assets/' + COIN[a] + '" alt=""><div><small>' + a + '</small><b title="' + esc(b[a]) + '">' + esc(shortAmount(b[a])) + '</b></div></div>').join('');
+  $('c2').classList.toggle('done', funded); $('c2').classList.toggle('off', !w);
+  pill('p2', busy === 'fund' ? 'work' : funded ? 'ok' : '', busy === 'fund' ? 'Working' : funded ? 'Funded on the local copy' : w ? 'Not funded yet' : 'After step 1');
+  // 3 Prepare
+  document.querySelectorAll('#assets button').forEach(x => x.className = x.dataset.asset === asset ? 'sel' : '');
+  if (!$('to').value) $('to').value = S.testRecipient; if (!touchedAmount) $('amount').value = AMOUNTS[asset];
+  $('prepare').disabled = !!busy || !funded || (vm && S.stick.vmRunning); $('prepare').className = req ? '' : 'primary'; $('prepare').textContent = req ? 'Prepare another request' : 'Prepare request';
+  show('clear', !!req); $('clear').disabled = !!busy;
+  const r = req && req.review;
+  show('reviewBox', !!r);
+  if (r) $('reviewBox').innerHTML = [['Amount', r.amount], ['Recipient', r.recipient], ['Network', r.network], ['Maximum network fee', r.maximumFee], ['Valid for', left(req.expiresAt)], ['Saved to the stick as', req.file]]
+    .map(([k, v], i) => '<dt>' + k + '</dt><dd' + (i === 1 || i === 5 ? ' class="mono"' : '') + '>' + esc(v) + '</dd>').join('');
+  show('badBox', !!(req && (req.bad || req.custom)));
+  if (req && req.custom) $('badBox').textContent = 'Edited request saved to the stick: ' + req.custom + '.\nOpen it on the stick. It should show your change or refuse.';
+  if (req && req.bad) $('badBox').textContent = 'Test request saved to the stick: ' + req.badLabel + '.\nOpen it on the stick. The stick must show: "' + req.stickShows + '" and must not sign it.';
+  if (!$('bads').children.length) $('bads').innerHTML = S.refusals.map(x => '<button class="small" data-kind="' + x.kind + '">' + esc(x.label) + '</button>').join('');
+  document.querySelectorAll('#bads button').forEach(x => x.disabled = !!busy || !funded || (vm && S.stick.vmRunning));
+  $('c3').classList.toggle('done', !!req); $('c3').classList.toggle('off', !funded);
+  pill('p3', busy === 'prepare' ? 'work' : req ? (req.bad || req.custom ? 'warn' : 'ok') : '', busy === 'prepare' ? 'Preparing' : req ? (req.bad ? 'Test request on the stick' : req.custom ? 'Edited request on the stick' : 'Request on the stick') : funded ? 'Ready' : 'After step 2');
+  // 4 Sign on stick
+  const how = vm ? ['Press <b>Start the stick</b> and wait for the DriveKey desktop.'] : ['Unplug the stick, boot it on the offline PC.'];
+  how.push('Open <b>Requests</b>, then <b>Robinhood Chain payment</b> and press <b>Review</b>.');
+  if (req && req.bad) how.push('The stick must stop and show: <b>' + esc(req.stickShows) + '</b>');
+  else if (req && req.custom) how.push('Compare the Review screen on the stick and its <b>Details</b> with your edit. It should show the change or stop. If it lets you, you may sign.');
+  else how.push('Check the amount, the full recipient, <b>Robinhood Chain / chain 4663</b> and the maximum fee against step 3. Open <b>Details</b> for every field.', 'Press <b>I approve these exact terms</b>, type the wallet password, press <b>Sign</b>.');
+  how.push(vm ? 'Choose <b>Shut down</b> on the stick. This page then reads the result.' : 'Shut the stick down and plug it into this PC.');
+  $('signSteps').innerHTML = how.map(x => '<li>' + x + '</li>').join('');
+  show('vmStart2', vm); $('vmStart2').innerHTML = busy === 'vm' ? '<span class="spin"></span> Starting…' : 'Start the stick';
+  const refusedOk = req && req.bad && !S.stick.vmRunning && !signed.found;
+  $('c4').classList.toggle('done', !!(req && !req.bad && signed.found)); $('c4').classList.toggle('off', !req);
+  pill('p4', !req ? '' : S.stick.vmRunning ? 'work' : signed.found && !req.bad ? 'ok' : signed.found ? 'bad' : refusedOk ? 'ok' : '',
+    !req ? 'After step 3' : S.stick.vmRunning ? 'Stick is running' : req.bad ? (signed.found ? 'Signed: this is a fault' : 'No signed file on the stick') : signed.found ? (req.custom ? 'Signed: compare with your edit' : 'Signed file found') : req.custom && S.attempts.length && !S.stick.vmRunning ? 'No signed file on the stick' : 'Waiting for the signed file');
+  if (!busy) error(4, req ? (signed.problem || '') : '');
+  // 5 Submit
+  const can = !!req && !req.bad && signed.found;
+  $('submit').disabled = !!busy || !can; $('c5').classList.toggle('off', !can && !S.history.length);
+  const last = S.history[0]; show('resultBox', !!last && !req);
+  if (last && !req) $('resultBox').innerHTML = [['Result', last.settled ? 'Settled on the local copy' : 'Not settled'], ['Recipient received', last.recipientReceived], ['Transaction hash', last.transactionHash], ['Block', last.blockNumber], ['Where', last.where]]
+    .map(([k, v], i) => '<dt>' + k + '</dt><dd' + (i === 2 ? ' class="mono"' : '') + '>' + esc(v) + '</dd>').join('');
+  $('c5').classList.toggle('done', !!last && !req && last.settled);
+  pill('p5', busy === 'submit' ? 'work' : last && !req ? (last.settled ? 'ok' : 'bad') : '', busy === 'submit' ? 'Sending' : last && !req ? (last.settled ? 'Settled' : 'Not settled') : can ? 'Ready to submit' : req && req.bad ? 'Nothing to submit for a test request' : 'After step 4');
+  const earlier = S.history.slice(last && !req ? 1 : 0);                 // the newest one is in the result box while that is shown
+  $('twSave').disabled = !!busy || !w || (vm && S.stick.vmRunning);
+  $('twLog').innerHTML = S.attempts.length ? S.attempts.map(a => '<div><b>' + esc(new Date(a.at).toLocaleTimeString()) + '</b> · ' + esc(a.request) + ' · ' + esc(a.outcome) + '</div>').join('') : '<div>Nothing yet.</div>';
+  $('hist').innerHTML = earlier.length ? '<b>Earlier transfers on the local copy</b>' + earlier.map(h => '<div>' + esc(h.amount) + ' → <span class="mono">' + esc(h.recipient) + '</span> · ' + (h.settled ? 'settled' : 'not settled') + ' · <span class="mono">' + esc(h.transactionHash) + '</span></div>').join('') : '';
+}
+$('modeVm').onclick = () => act('/api/stick', {mode: 'vm'}, 1, 'mode');
+$('modeFolder').onclick = () => act('/api/stick', {mode: 'folder'}, 1, 'mode');
+$('vmStart').onclick = () => act('/api/vm/start', {}, 1, 'vm');
+$('vmStart2').onclick = () => act('/api/vm/start', {}, 4, 'vm');
+$('walletRead').onclick = async () => {if (S && S.stick.mode === 'folder' && !S.stick.folder) await act('/api/stick', {mode: 'folder'}, 1, 'mode'); act('/api/wallet/read', {}, 1, 'wallet');};
+$('fund').onclick = () => act('/api/fund', {}, 2, 'fund');
+$('prepare').onclick = () => act('/api/prepare', {asset, to: $('to').value, amount: $('amount').value}, 3, 'prepare');
+$('clear').onclick = () => act('/api/clear', {}, 3, 'clear');
+$('submit').onclick = () => act('/api/submit', {}, 5, 'submit');
+$('assets').onclick = e => {const a = e.target.dataset.asset; if (a) {asset = a; touchedAmount = false; render();}};
+$('amount').oninput = () => {touchedAmount = true;};
+$('bads').onclick = e => {const kind = e.target.dataset.kind; if (kind) act('/api/bad', {kind}, 3, 'prepare');};
+// Check my PC
+$('checkPc').onclick = async () => {
+  const box = $('checkBox'); box.hidden = false; box.innerHTML = '<div><span class="spin"></span> Checking this PC…</div>';
+  try {
+    const rows = await fetch('/api/check').then(r => r.json()), word = {ok: 'OK', fix: 'FIX', note: 'NOTE'};
+    box.innerHTML = rows.map(x => '<div><span class="tag ' + x.state + '">' + word[x.state] + '</span> <b>' + esc(x.name) + '</b>: ' + esc(x.detail) + (x.fix ? '<code>' + esc(x.fix) + '</code>' : '') + '</div>').join('')
+      + '<div>' + (rows.some(x => x.state === 'fix') ? 'Paste each command into PowerShell, then press Check my PC again.' : 'This PC is ready for the stick VM.') + '</div>';
+  } catch {box.innerHTML = '<div>The trial program is not answering. Start START-TRIAL.cmd again.</div>';}
+};
+$('startOver').onclick = () => {if (confirm('Start over with a fresh stick?\n\nThe test wallet on the VM stick, the open request and the list of test transfers are removed. Nothing real is affected.')) {$('checkBox').hidden = true; act('/api/reset', {}, 1, 'reset');}};
+// Tweak tools
+let T = null;
+async function tweak(fill) {
+  try {T = await fetch('/api/tweak').then(r => r.json());} catch {T = null;}
+  if (!T) return;
+  $('twNameU').textContent = T.files.request; $('twNameS').textContent = T.files.response;
+  $('twRawU').textContent = T.unsigned || (T.note ? 'Cannot be read now.' : 'No such file on the stick.'); $('twRawS').textContent = T.signed || (T.note ? 'Cannot be read now.' : 'No such file on the stick.');
+  $('twNoteRaw').textContent = T.note; show('twNoteRaw', !!T.note);
+  if (fill) {if (T.sheet) {$('twText').value = JSON.stringify(T.sheet, null, 2); error(6, '');} else error(6, 'There is no open request. Prepare one in step 3 first.');}
+}
+const copy = (text, button) => {if (!text) return; navigator.clipboard.writeText(text).then(() => {const was = button.textContent; button.textContent = 'Copied'; setTimeout(() => {button.textContent = was;}, 1200);});};
+$('twLoad').onclick = () => tweak(true);
+$('twRefresh').onclick = () => tweak(false);
+$('twCopyU').onclick = e => copy(T && T.unsigned, e.target);
+$('twCopyS').onclick = e => copy(T && T.signed, e.target);
+$('twFile').onclick = () => $('twPick').click();
+$('twPick').onchange = async e => {const file = e.target.files[0]; if (file) {$('twText').value = await file.text(); if (!$('twNote').value) $('twNote').value = 'file ' + file.name;} e.target.value = '';};
+$('twSave').onclick = async () => {await act('/api/custom', {json: $('twText').value, fingerprint: $('twFinger').checked ? 'recompute' : 'keep', note: $('twNote').value}, 6, 'prepare'); tweak(false);};
+$('tweak').ontoggle = () => {if ($('tweak').open) tweak(false);};
+poll(); setInterval(poll, 2000);
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+// Closed typed binary IPC. Media JSON is parsed only in the public parser;
+// the key worker receives finite scalar fields and an encrypted v3 vault.
+import {validateCctpDirectRequest, cctpDirectResponseSchema, type CctpDirectRequest} from '../core/cctp-direct-protocol';
+import {validateCctpDirectAuxiliaryRequest, cctpDirectAuxiliaryResponseSchema, type CctpDirectAuxiliaryRequest} from '../core/cctp-direct-auxiliary-protocol';
+import {CCTP_DIRECT as C} from '../core/cctp-direct-constants';
+import {usbVaultFrame, decodeUsbVault} from './usb-vault-boundary-codec';
+export const CCTP_DIRECT_MAX_REQUEST_FRAME = 16384, CCTP_DIRECT_MAX_KEY_FRAME = 20480, CCTP_DIRECT_MAX_RESPONSE_FRAME = 12288, CCTP_DIRECT_MAX_AUXILIARY_FRAME = 1024;
+class Writer {
+  chunks: Buffer[] = [];
+  bytes(value: Uint8Array) {this.chunks.push(Buffer.from(value));}
+  byte(value: number) {if (!Number.isInteger(value) || value < 0 || value > 255) throw Error('Invalid CCTP byte.'); this.bytes(Buffer.from([value]));}
+  short(value: number) {if (!Number.isInteger(value) || value < 0 || value > 65535) throw Error('Invalid CCTP length.'); const b = Buffer.alloc(2); b.writeUInt16BE(value); this.chunks.push(b);}
+  uint(value: number) {const b = Buffer.alloc(4); b.writeUInt32BE(value); this.chunks.push(b);}
+  big(value: string) {const b = Buffer.alloc(8); b.writeBigUInt64BE(BigInt(value)); this.chunks.push(b);}
+  field(value: Uint8Array, maximum: number) {if (value.length > maximum) throw Error('CCTP field exceeds bound.'); this.short(value.length); this.bytes(value);}
+  text(value: string, maximum: number) {const b = Buffer.from(value, 'utf8'); try {if (new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(b) !== value) throw Error('Lossy CCTP text.'); this.field(b, maximum);} finally {b.fill(0);}}
+  digest(value: string) {if (!/^0x[0-9a-f]{64}$/.test(value)) throw Error('Invalid CCTP digest.'); this.bytes(Buffer.from(value.slice(2), 'hex'));}
+  finish(maximum: number) {try {const b = Buffer.concat(this.chunks); if (b.length > maximum) {b.fill(0); throw Error('CCTP frame exceeds bound.');} return b;} finally {for (const b of this.chunks) b.fill(0);}}
+}
+class Reader {
+  at = 0;
+  constructor(private b: Buffer, maximum: number) {if (!Buffer.isBuffer(b) || b.length > maximum) throw Error('CCTP frame exceeds bound.');}
+  bytes(n: number) {if (!Number.isSafeInteger(n) || n < 0 || this.at + n > this.b.length) throw Error('Truncated CCTP frame.'); const value = this.b.subarray(this.at, this.at + n); this.at += n; return value;}
+  byte() {return this.bytes(1)[0];}
+  short() {return this.bytes(2).readUInt16BE();}
+  uint() {return this.bytes(4).readUInt32BE();}
+  big() {return this.bytes(8).readBigUInt64BE().toString();}
+  field(maximum: number) {const n = this.short(); if (n > maximum) throw Error('CCTP field exceeds bound.'); return this.bytes(n);}
+  text(maximum: number) {return new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(this.field(maximum));}
+  digest() {return '0x' + this.bytes(32).toString('hex');}
+  magic(value: string) {if (!this.bytes(8).equals(Buffer.from(value))) throw Error('Wrong CCTP frame purpose/version.');}
+  end() {if (this.at !== this.b.length) throw Error('Trailing CCTP frame bytes.');}
+}
+const tags = ['approval', 'revoke', 'burn', 'receive'] as const;
+function transactionBytes(raw: string, network: 'ethereum' | 'solana') {if (network === 'ethereum') {if (!/^0x(?:[0-9a-f]{2})+$/.test(raw)) throw Error('Canonical CCTP EVM bytes required.'); return Buffer.from(raw.slice(2), 'hex');} const b = Buffer.from(raw, 'base64'); if (b.toString('base64') !== raw) throw Error('Canonical CCTP Solana bytes required.'); return b;}
+function commonWrite(w: Writer, r: {routeId: string; requestId: string; deviceId: string; createdAt: string; expiresAt: string; from: string; amount: string; fingerprint: string}) {for (const value of [r.routeId, r.requestId, r.deviceId]) w.text(value, 36); w.text(r.createdAt, 64); w.text(r.expiresAt, 64); w.text(r.from, 44); w.text(r.amount, 20); w.digest(r.fingerprint);}
+function commonRead(r: Reader) {return {routeId: r.text(36), requestId: r.text(36), deviceId: r.text(36), createdAt: r.text(64), expiresAt: r.text(64), from: r.text(44), amount: r.text(20), fingerprint: r.digest()};}
+export function encodeCctpDirectRequestFrame(input: unknown) {
+  const r = validateCctpDirectRequest(input, Date.now(), false), w = new Writer(); w.bytes(Buffer.from('DKCDRQ01')); w.byte(r.network === 'ethereum' ? tags.indexOf(r.action) + 1 : r.action === 'burn' ? 5 : 6); commonWrite(w, r); w.text(r.sourceOwner, 44); w.text(r.recipientOwner, 44);
+  w.field(transactionBytes(r.unsignedTransaction, r.network), r.network === 'ethereum' ? 8191 : 4096);
+  if (r.action === 'receive') {w.bytes(Buffer.from(r.sourceMessage!.slice(2), 'hex')); w.bytes(Buffer.from(r.attestedMessage!.slice(2), 'hex')); w.field(Buffer.from(r.attestation!.slice(2), 'hex'), 2080); w.byte(r.attesters!.threshold); w.byte(r.attesters!.enabled.length); for (const address of r.attesters!.enabled) w.text(address, 42);}
+  if (r.network === 'solana') {for (const value of [r.nonceAccount, r.nonceValue, r.nonceAuthority, r.auxiliaryPublicKey ?? '', r.feeRecipientOwner ?? '']) w.text(value, 44); w.uint(r.computeUnitLimit); w.uint(r.loadedAccountsDataSizeLimit); w.big(r.priorityFeeLamports); w.big(r.maximumFeeLamports); w.big(r.maximumRentLamports);}
+  return w.finish(CCTP_DIRECT_MAX_REQUEST_FRAME);
+}
+export function decodeCctpDirectRequestFrame(frame: Buffer): CctpDirectRequest {
+  const r = new Reader(frame, CCTP_DIRECT_MAX_REQUEST_FRAME); r.magic('DKCDRQ01'); const tag = r.byte(); if (tag < 1 || tag > 6) throw Error('Unknown CCTP action.'); const network = tag <= 4 ? 'ethereum' : 'solana', action = tag <= 4 ? tags[tag - 1] : tag === 5 ? 'burn' : 'receive', common = commonRead(r), sourceOwner = r.text(44), recipientOwner = r.text(44), tx = r.field(network === 'ethereum' ? 8191 : 4096), unsignedTransaction = network === 'ethereum' ? '0x' + tx.toString('hex') : tx.toString('base64');
+  let sourceMessage: string | null = null, attestedMessage: string | null = null, attestation: string | null = null, attesters: {threshold: number; enabled: string[]} | null = null;
+  if (action === 'receive') {sourceMessage = '0x' + r.bytes(376).toString('hex'); attestedMessage = '0x' + r.bytes(376).toString('hex'); attestation = '0x' + r.field(2080).toString('hex'); const threshold = r.byte(), count = r.byte(); if (count < 1 || count > 64) throw Error('Unbounded CCTP quorum.'); attesters = {threshold, enabled: Array.from({length: count}, () => r.text(42))};}
+  const extra = network === 'ethereum' ? {chainId: 1} : {genesisHash: C.solanaGenesis, transactionVersion: 1, nonceAccount: r.text(44), nonceValue: r.text(44), nonceAuthority: r.text(44), auxiliaryPublicKey: r.text(44) || null, feeRecipientOwner: r.text(44) || null, computeUnitLimit: r.uint(), loadedAccountsDataSizeLimit: r.uint(), priorityFeeLamports: r.big(), maximumFeeLamports: r.big(), maximumRentLamports: r.big()}; r.end();
+  return validateCctpDirectRequest({version: 1, kind: 'cctp-direct-request', network, action, ...common, sourceOwner, recipientOwner, unsignedTransaction, standardFeeBps: 0, maxFee: '0', minFinalityThreshold: 2000, destinationCaller: C.zero32, sourceMessage, attestedMessage, attestation, attesters, ...extra}, Date.now(), false);
+}
+export function encodeCctpDirectAuxiliaryRequestFrame(input: unknown) {const r = validateCctpDirectAuxiliaryRequest(input, Date.now(), false), w = new Writer(); w.bytes(Buffer.from('DKCDAR01')); commonWrite(w, r); w.text(r.recipientOwner, 42); return w.finish(CCTP_DIRECT_MAX_AUXILIARY_FRAME);}
+export function decodeCctpDirectAuxiliaryRequestFrame(frame: Buffer): CctpDirectAuxiliaryRequest {const r = new Reader(frame, CCTP_DIRECT_MAX_AUXILIARY_FRAME); r.magic('DKCDAR01'); const common = commonRead(r), recipientOwner = r.text(42); r.end(); return validateCctpDirectAuxiliaryRequest({version: 1, kind: 'cctp-direct-auxiliary-request', action: 'derive-message-account', network: 'solana', genesisHash: C.solanaGenesis, ...common, recipientOwner}, Date.now(), false);}
+export function encodeCctpDirectKeyFrame(operation: 'sign' | 'derive-auxiliary', request: unknown, vault: unknown, fingerprint: string, password: string) {if (!['sign', 'derive-auxiliary'].includes(operation) || typeof password !== 'string' || password.length > 256) throw Error('Invalid CCTP key operation.'); const w = new Writer(); w.bytes(Buffer.from('DKCDKY01')); w.byte(operation === 'sign' ? 1 : 2); w.field(operation === 'sign' ? encodeCctpDirectRequestFrame(request) : encodeCctpDirectAuxiliaryRequestFrame(request), CCTP_DIRECT_MAX_REQUEST_FRAME); w.field(usbVaultFrame(vault), 512); w.digest(fingerprint); w.text(password, 1024); return w.finish(CCTP_DIRECT_MAX_KEY_FRAME);}
+export function decodeCctpDirectKeyFrame(frame: Buffer) {const r = new Reader(frame, CCTP_DIRECT_MAX_KEY_FRAME); r.magic('DKCDKY01'); const tag = r.byte(); if (tag !== 1 && tag !== 2) throw Error('Unknown CCTP key purpose.'); const raw = r.field(CCTP_DIRECT_MAX_REQUEST_FRAME), request = tag === 1 ? decodeCctpDirectRequestFrame(raw) : decodeCctpDirectAuxiliaryRequestFrame(raw), vault = decodeUsbVault(r.field(512)), fingerprint = r.digest(), password = r.text(1024); r.end(); if (password.length > 256 || fingerprint !== request.fingerprint) throw Error('CCTP key review binding differs.'); return {operation: tag === 1 ? 'sign' as const : 'derive-auxiliary' as const, request, vault, fingerprint, password};}
+export function encodeCctpDirectResponseFrame(input: unknown) {const s = cctpDirectResponseSchema.parse(input), w = new Writer(); w.bytes(Buffer.from('DKCDRS01')); w.byte(s.network === 'ethereum' ? 1 : 2); for (const v of [s.routeId, s.requestId, s.deviceId]) w.text(v, 36); w.digest(s.fingerprint); w.text(s.signedAt, 64); w.field(transactionBytes(s.rawSignedTransaction, s.network), s.network === 'ethereum' ? 8191 : 4096); w.text(s.approvalSignature, 132); w.text(s.transactionHash, 90); return w.finish(CCTP_DIRECT_MAX_RESPONSE_FRAME);}
+export function decodeCctpDirectResponseFrame(frame: Buffer) {const r = new Reader(frame, CCTP_DIRECT_MAX_RESPONSE_FRAME); r.magic('DKCDRS01'); const tag = r.byte(); if (tag !== 1 && tag !== 2) throw Error('Unknown CCTP response chain.'); const network = tag === 1 ? 'ethereum' : 'solana', routeId = r.text(36), requestId = r.text(36), deviceId = r.text(36), fingerprint = r.digest(), signedAt = r.text(64), raw = r.field(network === 'ethereum' ? 8191 : 4096), rawSignedTransaction = network === 'ethereum' ? '0x' + raw.toString('hex') : raw.toString('base64'), approvalSignature = r.text(132), transactionHash = r.text(90); r.end(); return cctpDirectResponseSchema.parse({version: 1, kind: 'cctp-direct-response', network, routeId, requestId, deviceId, fingerprint, signedAt, rawSignedTransaction, approvalSignature, transactionHash});}
+export function encodeCctpDirectAuxiliaryResponseFrame(input: unknown) {const s = cctpDirectAuxiliaryResponseSchema.parse(input), w = new Writer(); w.bytes(Buffer.from('DKCDAP01')); for (const v of [s.routeId, s.requestId, s.deviceId]) w.text(v, 36); w.digest(s.fingerprint); w.text(s.source, 44); w.text(s.auxiliaryPublicKey, 44); w.text(s.derivedAt, 64); return w.finish(CCTP_DIRECT_MAX_AUXILIARY_FRAME);}
+export function decodeCctpDirectAuxiliaryResponseFrame(frame: Buffer) {const r = new Reader(frame, CCTP_DIRECT_MAX_AUXILIARY_FRAME); r.magic('DKCDAP01'); const routeId = r.text(36), requestId = r.text(36), deviceId = r.text(36), fingerprint = r.digest(), source = r.text(44), auxiliaryPublicKey = r.text(44), derivedAt = r.text(64); r.end(); return cctpDirectAuxiliaryResponseSchema.parse({version: 1, kind: 'cctp-message-account-public-key', routeId, requestId, deviceId, fingerprint, source, auxiliaryPublicKey, derivedAt, financialTransactionSigned: false});}

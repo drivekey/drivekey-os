@@ -1,0 +1,3 @@
+Local prover: snarkjs 0.7.6 (GPL-3.0), corresponding package source in source/.
+Hinkal proving artifacts: https://wallet-prodv12.hinkal.io/verifiers-v4/
+No Hinkal job finalization API is used. This worker never receives a spending private key.
