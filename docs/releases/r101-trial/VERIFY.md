@@ -52,7 +52,9 @@ and compare `artifacts` in the new `outputs/usb-candidates/<id>/candidate-inputs
 ## Network
 
 - The image carries 46 kernel modules, all in the initramfs: disk, USB, keyboard and mouse, display, file systems. No network, Wi-Fi or Bluetooth driver. The root filesystem holds no kernel modules.
-- Not in the root filesystem: `ip`, `ifconfig`, `dhclient`, `dhcpcd`, `wpa_supplicant`, NetworkManager, `ssh`, `sshd`, `curl`, `wget`, `nc`, `socat`, `telnet`, `ping`, `systemd-networkd`, `iw`, `rfkill`, `bluetoothd`.
+- No standalone network programs in the root filesystem: no `dhclient`, `dhcpcd`, `wpa_supplicant`, NetworkManager, `ssh`, `sshd`, `curl`, `socat`, `systemd-networkd`, `iw`, `rfkill`, `bluetoothd`.
+- **BusyBox is present and it does contain network tools.** `usr/bin/busybox` (the stock Debian build, SHA-256 `eb7c19bbe1311b43608fc0ae032abc87bd3122fe895a5dec54261d0d1feff19f`, in both the initramfs and the root filesystem) includes these applets: `arp arping brctl ftpget ftpput hostname httpd ifconfig ifdown ifup ip nbd-client nc netstat nslookup ping ping6 route ssl_client telnet tftp traceroute udhcpc udhcpc6 udhcpd wget`. They have no network device to use in this image, but they are there. Corrected 15 Dec 2026: the first version of this file listed `ip`, `wget`, `nc`, `telnet` and `ping` as absent, which was true of file names only.
+- The kernel is the stock Debian one (6.12.107+deb13-amd64). Its network stack is built in; the network drivers are modules, and none of them is in the image.
 - The trial starts the VM with no network card (`-nodefaults -nic none`, see `trial/kit/trial-server.ts`).
 
 ## Limits, read these
@@ -60,6 +62,7 @@ and compare `artifacts` in the new `outputs/usb-candidates/<id>/candidate-inputs
 - **The whole image is not rebuilt to the same hash.** Each build puts a time-based ID into the image (boot label, file names), so a new build gives a different image hash. What is repeatable today is the signer programs and the per-file hashes above.
 - **The rebuild was done on the PC that made the release**, with the same dependency folder. The bundler writes the dependency path into its output, so a rebuild in another path may differ in those path strings until that is normalised. A rebuild on a second machine has not been done.
 - **The base system is not built from source here.** The Debian-based runtime, kernel and boot files come from an earlier build and are pinned by hash in the records; their build inputs are not in this branch.
-- **The network statement is about what is in the image.** The Python standard library is present (it includes network modules), and whether the kernel itself has a driver built in was not examined. No traffic capture on real hardware has been done.
+- **The network statement is about what is in the image.** The Python standard library is present (it includes network modules), BusyBox carries network applets (see above), and whether the stock kernel has any network driver built in rather than as a module was not examined. No traffic capture on real hardware has been done.
+- **Planned, not done:** a BusyBox built without network applets, and a kernel built without physical network, Wi-Fi and Bluetooth drivers (loopback and Unix sockets kept).
 - **Five large proving-key files** (`public/hinkal-prover/*.zkey`, 151 MB, third-party) are left out of this branch. Their hashes are in `image-contents.json`; they are not used by the Robinhood transfers.
 - Trial build, not for real funds. Not tested on a physical stick or the real chain. No outside audit.
